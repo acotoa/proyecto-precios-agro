@@ -1,0 +1,56 @@
+producto_raw,producto_id,nombre,categoria,producto_pima
+AGUACATECRIOLLO,aguacate_criollo,Aguacate criollo,Fruta,Aguacate Criollo
+AGUACATEHASS,aguacate_hass,Aguacate Hass,Fruta,Aguacate Hass Costa Rica
+APIOVERDE,apio_verde,Apio verde,Hortaliza,Apio Verde
+AYOTESAZON,ayote_sazon,Ayote sazón,Hortaliza,Ayote Sazón
+AYOTETIERNO,ayote_tierno,Ayote tierno,Hortaliza,Ayote Tierno
+BANANO,banano_criollo,Banano criollo,Fruta,Banano Maduro Criollo
+BANANOCRIOLLO,banano_criollo,Banano criollo,Fruta,Banano Maduro Criollo
+BROCOLI,brocoli,Brócoli,Hortaliza,Brócoli
+CAMOTE,camote,Camote,Raíz y tubérculo,Camote
+CEBOLLASECA,cebolla_seca,Cebolla seca,Hortaliza,Cebolla Seca Amarilla Suelta
+CEBOLLATRENZA,cebolla_trenza,Cebolla trenza,Hortaliza,Cebolla Seca Amarilla Trenza
+CHAYOTESAZONBLANCO,chayote_sazon_blanco,Chayote sazón blanco,Hortaliza,
+CHAYOTETIERNOCRIOLLO,chayote_tierno_criollo,Chayote tierno criollo,Hortaliza,Chayote Tierno Criollo
+CHAYOTETIERNOQUELITE,chayote_tierno_quelite,Chayote tierno quelite,Hortaliza,Chayote Tierno Quelite
+CHILEDULCE,chile_dulce,Chile dulce primera,Hortaliza,Chile Dulce
+CHILEDULCEPRIMERA,chile_dulce,Chile dulce primera,Hortaliza,Chile Dulce
+COCO,coco,Coco,Fruta,Coco
+COLIFLOR,coliflor,Coliflor,Hortaliza,Coliflor
+CULANTROCASTILLA,culantro_castilla,Culantro castilla,Hortaliza,Culantro Castilla
+ELOTE,elote,Elote,Hortaliza,Elote
+FRESA,fresa,Fresa,Fruta,Fresa
+FRIJOLNEGRO,frijol_negro,Frijol negro,Granos y otros,
+FRIJOLROJO,frijol_rojo,Frijol rojo,Granos y otros,
+FRIJOLTIERNO,frijol_tierno,Frijol tierno,Hortaliza,
+HUEVOS,huevos,Huevos,Granos y otros,
+LECHUGAAMERICANA,lechuga_americana,Lechuga americana,Hortaliza,Lechuga Americana
+LECHUGACRIOLLA,lechuga_criolla,Lechuga criolla,Hortaliza,
+LIMONMANDARINO,limon_mandarino,Limón mandarino,Fruta,Limón Mandarino
+LIMONMESINO,limon_mesino,Limón mesino,Fruta,Limón Mesino
+MANGA,manga,Manga grande,Fruta,
+MANGAGRANDE,manga,Manga grande,Fruta,
+MARACUYA,maracuya,Maracuyá,Fruta,Maracuyá
+MELON,melon,Melón,Fruta,
+MORA,mora,Mora,Fruta,Mora Fresca
+NARANJA,naranja,Naranja,Fruta,Naranja
+PAPA,papa,Papa (blanca),Raíz y tubérculo,Papa Blanca
+PAPABLANCA,papa,Papa (blanca),Raíz y tubérculo,Papa Blanca
+PAPAAMARILLA,papa_amarilla,Papa amarilla,Raíz y tubérculo,Papa Amarilla
+PAPAYA,papaya,Papaya,Fruta,Papaya Híbrida
+PEPINO,pepino,Pepino,Hortaliza,Pepino
+PIÑA,pina,Piña grande,Fruta,Piña
+PIÑAGRANDE,pina,Piña grande,Fruta,Piña
+PLATANO,platano,Plátano,Fruta,Plátano Maduro
+REMOLACHA,remolacha,Remolacha,Hortaliza,Remolacha
+REPOLLOVERDE,repollo_verde,Repollo verde,Hortaliza,Repollo Verde
+SANDIA,sandia,Sandía,Fruta,Sandía Mediana de Campo
+TIQUISQUE,tiquisque,Tiquisque,Raíz y tubérculo,Tiquisque
+TOMATE,tomate,Tomate primera,Hortaliza,Tomate
+TOMATEPRIMERA,tomate,Tomate primera,Hortaliza,Tomate
+VAINICA,vainica,Vainica,Hortaliza,Vainica
+YUCACORRIENTE,yuca_corriente,Yuca corriente,Raíz y tubérculo,
+YUCAPARAFINADA,yuca_parafinada,Yuca parafinada,Raíz y tubérculo,Yuca Parafinada
+ZANAHORIA,zanahoria,Zanahoria,Hortaliza,Zanahoria
+ZAPALLO,zapallo,Zapallo,Hortaliza,
+ÑAMPI,nampi,Ñampí,Raíz y tubérculo,Ñampí

@@ -1,0 +1,12 @@
+# Solo para probar localmente (tests/run_local.py). En Databricks los notebooks instalan lo necesario con %pip.
+pyspark==4.0.1
+pyarrow==17.0.0
+pandas==2.2.3
+numpy==1.26.4
+statsmodels==0.14.4
+scikit-learn==1.5.2
+mlflow-skinny==2.19.0
+pdfplumber==0.11.4
+matplotlib==3.9.2
+python-dateutil
+setuptools

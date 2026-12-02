@@ -1,0 +1,794 @@
+{
+  "datasets": [
+    {
+      "name": "ds_productos",
+      "displayName": "Productos",
+      "queryLines": [
+        "SELECT DISTINCT nombre FROM precios_agro.gold.v_dashboard_producto ORDER BY nombre\n"
+      ]
+    },
+    {
+      "name": "ds_serie",
+      "displayName": "Serie del producto",
+      "queryLines": [
+        "SELECT mes,\n",
+        "       CASE WHEN tipo = 'Histórico' THEN precio END AS historico,\n",
+        "       CASE WHEN tipo = 'Proyección' THEN precio END AS proyeccion,\n",
+        "       li_95 AS minimo_95, ls_95 AS maximo_95\n",
+        "FROM precios_agro.gold.v_dashboard_serie\n",
+        "WHERE nombre = :producto\n",
+        "UNION ALL\n",
+        "-- último mes real repetido como inicio de la proyección, para que las líneas se unan\n",
+        "SELECT mes, NULL, precio, precio, precio\n",
+        "FROM precios_agro.gold.v_dashboard_serie\n",
+        "WHERE nombre = :producto AND tipo = 'Histórico'\n",
+        "  AND mes = (SELECT max(mes) FROM precios_agro.gold.v_dashboard_serie WHERE nombre = :producto AND tipo = 'Histórico')\n"
+      ],
+      "parameters": [
+        {
+          "displayName": "producto",
+          "keyword": "producto",
+          "dataType": "STRING",
+          "defaultSelection": {
+            "values": {
+              "dataType": "STRING",
+              "values": [
+                {
+                  "value": "Cebolla seca"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ds_ficha",
+      "displayName": "Ficha del producto",
+      "queryLines": [
+        "SELECT nombre, unidad_std, cluster_nombre, modelo, mape, mase, confiable,\n",
+        "       ROUND(ultimo_precio) AS ultimo_precio, ROUND(proyeccion_mes_1) AS proyeccion_mes_1,\n",
+        "       variacion_mes_1_pct,\n",
+        "       CASE WHEN confiable THEN 'Modelo confiable: supera al pronóstico ingenuo (MASE < 1)'\n",
+        "            ELSE 'Atención: el modelo no supera al pronóstico ingenuo para este producto' END AS aviso\n",
+        "FROM precios_agro.gold.v_dashboard_producto\n",
+        "WHERE nombre = :producto\n"
+      ],
+      "parameters": [
+        {
+          "displayName": "producto",
+          "keyword": "producto",
+          "dataType": "STRING",
+          "defaultSelection": {
+            "values": {
+              "dataType": "STRING",
+              "values": [
+                {
+                  "value": "Cebolla seca"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ds_estacional",
+      "displayName": "Índice estacional",
+      "queryLines": [
+        "SELECT i.mes,\n",
+        "       concat(lpad(CAST(i.mes AS STRING), 2, '0'), ' ',\n",
+        "              element_at(array('Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Set','Oct','Nov','Dic'), i.mes)) AS mes_nombre,\n",
+        "       i.indice\n",
+        "FROM precios_agro.gold.indice_estacional i\n",
+        "JOIN precios_agro.gold.v_dashboard_producto p ON p.producto_id = i.producto_id\n",
+        "WHERE p.nombre = :producto\n"
+      ],
+      "parameters": [
+        {
+          "displayName": "producto",
+          "keyword": "producto",
+          "dataType": "STRING",
+          "defaultSelection": {
+            "values": {
+              "dataType": "STRING",
+              "values": [
+                {
+                  "value": "Cebolla seca"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ds_panorama",
+      "displayName": "Panorama",
+      "queryLines": [
+        "SELECT nombre, categoria, cluster_nombre, pca_1, pca_2, modelo, mape, mase, confiable,\n",
+        "       fuerza_estacional, tendencia_anual_pct\n",
+        "FROM precios_agro.gold.v_dashboard_producto\n"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "consulta",
+      "displayName": "Consulta por producto",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "titulo",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Proyección de precios en ferias del agricultor\nPrecios sugeridos del CNP (2012-2021) · modelos SARIMA/SARIMAX · proyección may 2021 – abr 2022"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro_producto",
+            "queries": [
+              {
+                "name": "param_ds_serie",
+                "query": {
+                  "datasetName": "ds_serie",
+                  "parameters": [
+                    {
+                      "name": "producto",
+                      "keyword": "producto"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "param_ds_ficha",
+                "query": {
+                  "datasetName": "ds_ficha",
+                  "parameters": [
+                    {
+                      "name": "producto",
+                      "keyword": "producto"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "param_ds_estacional",
+                "query": {
+                  "datasetName": "ds_estacional",
+                  "parameters": [
+                    {
+                      "name": "producto",
+                      "keyword": "producto"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "valores",
+                "query": {
+                  "datasetName": "ds_productos",
+                  "fields": [
+                    {
+                      "name": "nombre",
+                      "expression": "`nombre`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "parameterName": "producto",
+                    "queryName": "param_ds_serie"
+                  },
+                  {
+                    "parameterName": "producto",
+                    "queryName": "param_ds_ficha"
+                  },
+                  {
+                    "parameterName": "producto",
+                    "queryName": "param_ds_estacional"
+                  },
+                  {
+                    "fieldName": "nombre",
+                    "displayName": "Producto",
+                    "queryName": "valores"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Producto"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "ultimo",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_ficha",
+                  "fields": [
+                    {
+                      "name": "ultimo_precio",
+                      "expression": "`ultimo_precio`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "ultimo_precio",
+                  "displayName": "Último precio (abr 2021, ₡)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Último precio (abr 2021, ₡)"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "proximo",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_ficha",
+                  "fields": [
+                    {
+                      "name": "proyeccion_mes_1",
+                      "expression": "`proyeccion_mes_1`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "proyeccion_mes_1",
+                  "displayName": "Proyección may 2021 (₡)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Proyección may 2021 (₡)"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "variacion",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_ficha",
+                  "fields": [
+                    {
+                      "name": "variacion_mes_1_pct",
+                      "expression": "`variacion_mes_1_pct`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "variacion_mes_1_pct",
+                  "displayName": "Variación esperada (%)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Variación esperada (%)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "mape",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_ficha",
+                  "fields": [
+                    {
+                      "name": "mape",
+                      "expression": "`mape`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "mape",
+                  "displayName": "Error del modelo (MAPE %)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Error del modelo (MAPE %)"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 4,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "modelo",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_ficha",
+                  "fields": [
+                    {
+                      "name": "modelo",
+                      "expression": "`modelo`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "modelo",
+                  "displayName": "Modelo"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Modelo"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 4,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "serie",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_serie",
+                  "fields": [
+                    {
+                      "name": "mes",
+                      "expression": "`mes`"
+                    },
+                    {
+                      "name": "historico",
+                      "expression": "`historico`"
+                    },
+                    {
+                      "name": "proyeccion",
+                      "expression": "`proyeccion`"
+                    },
+                    {
+                      "name": "minimo_95",
+                      "expression": "`minimo_95`"
+                    },
+                    {
+                      "name": "maximo_95",
+                      "expression": "`maximo_95`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "mes",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Mes"
+                },
+                "y": {
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "fields": [
+                    {
+                      "fieldName": "historico",
+                      "displayName": "Histórico"
+                    },
+                    {
+                      "fieldName": "proyeccion",
+                      "displayName": "Proyección"
+                    },
+                    {
+                      "fieldName": "minimo_95",
+                      "displayName": "Mínimo (IC 95 %)"
+                    },
+                    {
+                      "fieldName": "maximo_95",
+                      "displayName": "Máximo (IC 95 %)"
+                    }
+                  ]
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Precio mensual (₡): histórico 2012-2021 y proyección a 12 meses"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "estacional",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_estacional",
+                  "fields": [
+                    {
+                      "name": "mes_nombre",
+                      "expression": "`mes_nombre`"
+                    },
+                    {
+                      "name": "indice",
+                      "expression": "`indice`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "mes_nombre",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Mes"
+                },
+                "y": {
+                  "fieldName": "indice",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Índice (1 = promedio del año)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Meses caros (> 1) y baratos (< 1) según el patrón 2012-2021"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "aviso",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_ficha",
+                  "fields": [
+                    {
+                      "name": "aviso",
+                      "expression": "`aviso`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "aviso",
+                  "displayName": "Confiabilidad"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Confiabilidad del modelo"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 15,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "grupo",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_ficha",
+                  "fields": [
+                    {
+                      "name": "cluster_nombre",
+                      "expression": "`cluster_nombre`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "cluster_nombre",
+                  "displayName": "Grupo"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Grupo (K-Means)"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 18,
+            "width": 3,
+            "height": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "panorama",
+      "displayName": "Panorama",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "pca",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_panorama",
+                  "fields": [
+                    {
+                      "name": "pca_1",
+                      "expression": "`pca_1`"
+                    },
+                    {
+                      "name": "pca_2",
+                      "expression": "`pca_2`"
+                    },
+                    {
+                      "name": "cluster_nombre",
+                      "expression": "`cluster_nombre`"
+                    },
+                    {
+                      "name": "nombre",
+                      "expression": "`nombre`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "scatter",
+              "encodings": {
+                "x": {
+                  "fieldName": "pca_1",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Componente 1"
+                },
+                "y": {
+                  "fieldName": "pca_2",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Componente 2"
+                },
+                "color": {
+                  "fieldName": "cluster_nombre",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Grupo"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Grupos de productos (K-Means sobre volatilidad, estacionalidad y tendencia)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "mape_productos",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_panorama",
+                  "fields": [
+                    {
+                      "name": "nombre",
+                      "expression": "`nombre`"
+                    },
+                    {
+                      "name": "mape",
+                      "expression": "`mape`"
+                    },
+                    {
+                      "name": "cluster_nombre",
+                      "expression": "`cluster_nombre`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "mape",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "MAPE (%)"
+                },
+                "y": {
+                  "fieldName": "nombre",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  },
+                  "displayName": "Producto"
+                },
+                "color": {
+                  "fieldName": "cluster_nombre",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Grupo"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Error de proyección por producto (may 2020 – abr 2021)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 6,
+            "height": 10
+          }
+        }
+      ]
+    }
+  ]
+}
